@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuickChat</title>
+<style>
+:root{--bg:#fff;--side:#fff;--line:#e6e9ee;--txt:#111;--sub:#7b8794;--acc:#2aabee;--in:#f1f3f5;--out:#d9f2ff;--chat:#e9eef3}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1621;--side:#17212b;--line:#0b121a;--txt:#f1f5f9;--sub:#7f91a4;--acc:#2b95d6;--in:#182533;--out:#2b5278;--chat:#0e1621}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+button,input{font:inherit;color:inherit}
+.hide{display:none!important}
+#auth{height:100%;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:340px;text-align:center}
+.logo{width:84px;height:84px;border-radius:50%;background:var(--acc);margin:0 auto 14px;display:grid;place-items:center;font-size:40px;color:#fff}
+.card h1{font-size:26px;margin-bottom:4px}.card p{color:var(--sub);margin-bottom:18px}
+.card input{width:100%;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--side)}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.link{background:none;border:0;color:var(--acc);margin-top:14px;cursor:pointer}
+.err{color:#e5484d;min-height:20px;margin-bottom:6px;font-size:13px}
+#app{height:100%;display:flex}
+.side{width:340px;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.top input{flex:1;padding:9px 14px;border:0;border-radius:20px;background:var(--in)}
+.ib{background:none;border:0;font-size:20px;cursor:pointer;color:var(--sub);padding:6px}
+.list{flex:1;overflow:auto}
+.row{display:flex;gap:12px;padding:10px 14px;cursor:pointer;align-items:center}
+.row:hover,.row.on{background:var(--in)}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px}
+.mid{flex:1;min-width:0}.nm{font-weight:600}.lm{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{background:var(--acc);color:#fff;border-radius:11px;font-size:12px;padding:2px 7px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chat)}
+.hd{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--side);border-bottom:1px solid var(--line)}
+.hd .av{width:40px;height:40px;font-size:16px}.st{font-size:12px;color:var(--sub)}.st.on{color:var(--acc)}
+.back{display:none}
+.msgs{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:min(75%,460px);padding:7px 11px;border-radius:14px;background:var(--in);align-self:flex-start;word-wrap:break-word;white-space:pre-wrap}
+.m.out{background:var(--out);align-self:flex-end}
+.m img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.m .who{font-size:12px;font-weight:600;color:var(--acc)}
+.m .t{font-size:11px;color:var(--sub);text-align:right;margin-top:2px}
+.empty{margin:auto;color:var(--sub);background:var(--side);padding:6px 14px;border-radius:14px}
+.bar{display:flex;gap:8px;padding:10px;background:var(--side);align-items:center}
+.bar input[type=text]{flex:1;padding:11px 16px;border:0;border-radius:22px;background:var(--in)}
+.send{background:var(--acc);color:#fff;border:0;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px}
+@media(max-width:700px){.side{width:100%}.main{display:none;width:100%}#app.open .side{display:none}#app.open .main{display:flex}.back{display:block}}
+</style></head><body>
+
+<div id="auth"><div class="card">
+  <div class="logo">&#10148;</div><h1>QuickChat</h1><p>Fast. Real-time. Hosted on AWS.</p>
+  <input id="u" placeholder="Username" autocomplete="username">
+  <input id="p" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password">
+  <div class="err" id="err"></div>
+  <button class="btn" id="go">Log in</button>
+  <button class="link" id="sw">New here? Create account</button>
+</div></div>
+
+<div id="app" class="hide">
+  <div class="side">
+    <div class="top"><input id="q" placeholder="Search users to start a chat"><button class="ib" id="out" title="Log out">&#x23FB;</button></div>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="main">
+    <div class="hd hide" id="hd"><button class="ib back" id="bk">&#8592;</button><div class="av" id="hav"></div>
+      <div><div class="nm" id="hnm"></div><div class="st" id="hst"></div></div></div>
+    <div class="msgs" id="msgs"><div class="empty">Select a chat to start messaging</div></div>
+    <div class="bar hide" id="bar">
+      <label class="ib">&#128206;<input type="file" id="file" accept="image/*" hidden></label>
+      <input type="text" id="txt" placeholder="Write a message..." autocomplete="off">
+      <button class="send" id="snd">&#10148;</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let token=localStorage.t,me=JSON.parse(localStorage.u||'null'),sock,chats=[],cur=null,mode='login',reads={},online=new Set(),typingTO;
+const COL=['#e17076','#7bc862','#e5ca77','#65aadd','#a695e7','#ee7aae','#6ec9cb','#faa774'];
+const col=n=>COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const av=n=>{const e=h('div','av',(n||'?')[0].toUpperCase());e.style.background=col(n||'?');return e};
+async function api(p,method='GET',body){
+  const r=await fetch('/api'+p,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
+
+/* ---------- auth ---------- */
+$('#sw').onclick=()=>{mode=mode=='login'?'signup':'login';$('#go').textContent=mode=='login'?'Log in':'Sign up';
+  $('#sw').textContent=mode=='login'?'New here? Create account':'Have an account? Log in'};
+$('#go').onclick=async()=>{try{
+  const d=await api('/'+mode,'POST',{username:$('#u').value.trim(),password:$('#p').value});
+  token=d.token;me=d.user;localStorage.t=token;localStorage.u=JSON.stringify(me);start()}catch(e){$('#err').textContent=e.message}};
+$('#out').onclick=()=>{localStorage.clear();location.reload()};
+
+/* ---------- start ---------- */
+function start(){
+  $('#auth').classList.add('hide');$('#app').classList.remove('hide');
+  sock=io({auth:{token}});
+  sock.on('connect_error',()=>{localStorage.clear();location.reload()});
+  sock.on('message:new',onMsg);
+  sock.on('chat:new',c=>{sock.emit('chat:join',c.id);loadChats()});
+  sock.on('presence',p=>{p.online?online.add(p.userId):online.delete(p.userId);head()});
+  sock.on('typing',t=>{if(cur&&t.chatId==cur.id){$('#hst').textContent=t.isTyping?t.username+' is typing...':'';$('#hst').className='st'+(t.isTyping?' on':'')}});
+  sock.on('chat:read',r=>{reads[r.chatId]=Math.max(reads[r.chatId]||0,r.messageId);if(cur&&cur.id==r.chatId)document.querySelectorAll('.tk').forEach(t=>{if(+t.dataset.id<=reads[r.chatId])t.textContent='\u2713\u2713'})});
+  loadChats()}
+
+/* ---------- chat list + user search ---------- */
+async function loadChats(){chats=await api('/chats');drawList()}
+function drawList(){const l=$('#list');l.innerHTML='';
+  if(!chats.length)l.append(h('div','empty','No chats yet. Search a user above.'));
+  chats.forEach(c=>{const r=h('div','row'+(cur&&cur.id==c.id?' on':''));const m=h('div','mid');
+    m.append(h('div','nm',c.name||'Chat'),h('div','lm',c.last_message||'No messages yet'));r.append(av(c.name),m);
+    if(+c.unread)r.append(h('span','bd',c.unread));r.onclick=()=>openChat(c);l.append(r)})}
+$('#q').oninput=async e=>{const v=e.target.value.trim();if(!v)return drawList();
+  const us=await api('/users/search?q='+encodeURIComponent(v));const l=$('#list');l.innerHTML='';
+  if(!us.length)l.append(h('div','empty','No users found'));
+  us.forEach(u=>{const r=h('div','row');r.append(av(u.username),h('div','nm',u.username));
+    r.onclick=async()=>{const c=await api('/chats','POST',{userIds:[u.id]});$('#q').value='';sock.emit('chat:join',c.id);await loadChats();openChat(chats.find(x=>x.id==c.id))};l.append(r)})};
+
+/* ---------- open chat ---------- */
+async function openChat(c){cur=c;$('#app').classList.add('open');$('#hd').classList.remove('hide');$('#bar').classList.remove('hide');
+  $('#hav').replaceWith(Object.assign(av(c.name),{id:'hav'}));$('#hnm').textContent=c.name;head();
+  const box=$('#msgs');box.innerHTML='';(await api('/chats/'+c.id+'/messages')).forEach(add);box.scrollTop=box.scrollHeight;
+  c.unread=0;drawList();markRead();$('#txt').focus()}
+function head(){if(!cur)return;$('#hst').textContent=cur.is_group?'group':'last seen recently';$('#hst').className='st'}
+$('#bk').onclick=()=>{$('#app').classList.remove('open');cur=null};
+function markRead(){const last=[...document.querySelectorAll('.m')].pop();const id=last&&+last.dataset.id;if(id)sock.emit('chat:read',{chatId:cur.id,messageId:id})}
+
+function add(m){const out=m.sender_id==me.id,d=h('div','m'+(out?' out':''));d.dataset.id=m.id;
+  if(cur&&cur.is_group&&!out)d.append(h('div','who',m.sender));
+  if(m.media_url){const i=h('img');i.src=m.media_url;i.onload=()=>{$('#msgs').scrollTop=1e9};d.append(i)}
+  if(m.text)d.append(document.createTextNode(m.text));
+  const t=h('div','t',new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' ');
+  if(out){const k=h('span','tk',m.id<=(reads[m.chat_id]||0)?'\u2713\u2713':'\u2713');k.dataset.id=m.id;t.append(k)}
+  d.append(t);const b=$('#msgs');b.querySelector('.empty')?.remove();b.append(d);b.scrollTop=b.scrollHeight}
+function onMsg(m){
+  if(cur&&m.chat_id==cur.id){add(m);if(m.sender_id!=me.id)markRead()}
+  else{const c=chats.find(x=>x.id==m.chat_id);if(c&&m.sender_id!=me.id)c.unread=(+c.unread||0)+1;if(c)c.last_message=m.text||'[media]';drawList();if(!c)loadChats()}}
+
+/* ---------- send ---------- */
+function send(text,mediaUrl){if(!cur||(!text&&!mediaUrl))return;sock.emit('message:send',{chatId:cur.id,text,mediaUrl},()=>{});
+  sock.emit('typing',{chatId:cur.id,isTyping:false});const c=cur;c.last_message=text||'[media]';drawList()}
+$('#snd').onclick=()=>{send($('#txt').value.trim());$('#txt').value=''};
+$('#txt').onkeydown=e=>{if(e.key=='Enter')$('#snd').onclick()};
+$('#txt').oninput=()=>{if(!cur)return;sock.emit('typing',{chatId:cur.id,isTyping:true});clearTimeout(typingTO);
+  typingTO=setTimeout(()=>sock.emit('typing',{chatId:cur.id,isTyping:false}),1500)};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const ext=f.name.split('.').pop().toLowerCase();
+    const u=await api('/upload-url','POST',{contentType:f.type,ext});
+    await fetch(u.uploadUrl,{method:'PUT',headers:{'Content-Type':f.type},body:f});send('',u.fileUrl)}
+  catch(x){alert('Upload failed: '+x.message)}e.target.value=''};
+
+if(token&&me)start();
+</script></body></html>
